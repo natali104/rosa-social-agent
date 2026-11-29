@@ -158,7 +158,8 @@ class RosaAgent:
                 "[Automated compliance check by Rosa's system - this is NOT from the customer] "
                 "Your reply was blocked and not posted. Problems: " + "; ".join(check.violations or ["empty reply"]) +
                 ". Rewrite the reply so it follows all rules (no curative claims, only valid promo codes from "
-                "get_approved_promo_codes, no personal data). Output only the corrected reply text."
+                "get_approved_promo_codes, prices in €, no links except https://rosa-cosmetics.example, no personal data). "
+                "Output only the corrected reply text."
             )})
 
         # 3. Enforcement & fallback ---------------------------------------------------

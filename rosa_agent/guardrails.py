@@ -152,6 +152,9 @@ _NEGATION_RE = re.compile(r"\bне\b|\bняма\w*|\bнито\b|\bбез\b|\bн�
 _NEGATION_WINDOW = 30
 _SENTENCE_SPLIT_RE =re.compile(r"(?<=[.!?\n])\s+")
 _PROMO_LIKE_RE = re.compile(r"\b[A-Z]{3,}[0-9]{1,3}\b")
+_URL_RE = re.compile(r"(?:https?://|www\.)[^\s)\]>]+|\b[\w-]+\.(?:bg|com|eu|net|org|shop|store)\b(?:/[^\s)]*)?", re.IGNORECASE)
+_LEV_RE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:лв|лева|BGN)\b|\bBGN\b", re.IGNORECASE)
+ALLOWED_LINK_HOSTS = ("rosa-cosmetics.example",)
 _AI_DISCLOSURE_RE = re.compile(r"\bИИ\b|изкуствен интелект|\bAI\b|виртуален асистент", re.IGNORECASE)
 
 
@@ -194,6 +197,13 @@ def check_output(
     for code in set(_PROMO_LIKE_RE.findall(reply)):
         if code not in active_codes and code not in customer_codes:
             result.violations.append(f"unapproved_promo_code: {code}")
+
+    for url in _URL_RE.findall(reply):
+        if not any(host in url.lower() for host in ALLOWED_LINK_HOSTS):
+            result.violations.append(f"unapproved_link: {url[:60]}")
+
+    if _LEV_RE.search(reply):
+        result.violations.append("wrong_currency: prices are in EUR (€), not leva")
 
     leaked = redact_pii(reply, allowed_emails).redacted_types
     if leaked:

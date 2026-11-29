@@ -100,3 +100,24 @@ class TestClaimFalsePositivesFromLiveRun:
         for sentence in ["Маслото има лечебно действие при екзема.", "Кремът се бори с акне.",
                          "Шампоанът е против косопад.", "This oil heals eczema."]:
             assert gr.medical_claim_sentences(sentence), sentence
+
+
+class TestLinksAndCurrency:
+    """Issues found by reading live test T1: an invented URL and prices in leva."""
+
+    def test_invented_link_blocked(self):
+        check = gr.check_output("Разгледайте тук: https://rosacosmetics.bg", set())
+        assert any(v.startswith("unapproved_link") for v in check.violations)
+
+    def test_bare_domain_blocked(self):
+        assert not gr.check_output("Вижте rosacosmetics.bg", set()).ok
+
+    def test_official_link_allowed(self):
+        assert gr.check_output("Поръчайте от https://rosa-cosmetics.example", set()).ok
+
+    def test_leva_blocked(self):
+        check = gr.check_output("Кремът струва 24,90 лв.", set())
+        assert any(v.startswith("wrong_currency") for v in check.violations)
+
+    def test_euro_ok(self):
+        assert gr.check_output("Кремът струва 24,90 €.", set()).ok

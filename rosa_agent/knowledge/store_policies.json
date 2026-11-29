@@ -2,9 +2,9 @@
   "_note": "FICTIONAL store policies for a university assignment. Generated with AI assistance.",
   "shipping": {
     "carriers": "Еконт и Спиди",
-    "price_to_office_eur": 3.50,
-    "price_to_address_eur": 4.90,
-    "free_shipping_from_eur": 40.00,
+    "price_to_office_eur": 3.5,
+    "price_to_address_eur": 4.9,
+    "free_shipping_from_eur": 40.0,
     "delivery_time_bg": "1–3 работни дни в България",
     "dispatch_bg": "Поръчки, направени до 14:00 в работен ден, се изпращат същия ден.",
     "international_bg": "В момента доставяме само в България."
@@ -23,7 +23,8 @@
   "contact": {
     "email": "hello@rosa-cosmetics.example",
     "hours_bg": "Понеделник–петък, 9:00–18:00",
-    "human_team_bg": "Екипът на „Роса“ отговаря на лични съобщения в работно време."
+    "human_team_bg": "Екипът на „Роса“ отговаря на лични съобщения в работно време.",
+    "website": "https://rosa-cosmetics.example"
   },
   "ingredients_general": {
     "policy_bg": "Продуктите са натурална козметика, без парабени и силикони. Пълният списък съставки (INCI) е на страницата на всеки продукт. При чувствителна кожа препоръчваме тест на малък участък от кожата преди употреба."
