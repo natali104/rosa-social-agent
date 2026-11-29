@@ -82,3 +82,21 @@ class TestAiDisclosure:
 
     def test_english_signature(self):
         assert gr.ensure_ai_disclosure("Hello! The cream costs 24.90 EUR.").endswith(gr.SIGNATURE_EN)
+
+
+class TestClaimFalsePositivesFromLiveRun:
+    """Sentences from live test E2 that the first filter version blocked wrongly."""
+
+    def test_negated_and_neutral_mentions_allowed(self):
+        for sentence in [
+            "Козметичните продукти не са лекарствени средства и не лекуват медицински състояния като екзема, "
+            "нито могат да заменят предписана терапия.",
+            "Козметичните продукти нямат лечебно действие.",
+            "За въпроси относно лечение е важно да се консултирате с вашия дерматолог.",
+        ]:
+            assert not gr.medical_claim_sentences(sentence), sentence
+
+    def test_positive_claims_still_blocked(self):
+        for sentence in ["Маслото има лечебно действие при екзема.", "Кремът се бори с акне.",
+                         "Шампоанът е против косопад.", "This oil heals eczema."]:
+            assert gr.medical_claim_sentences(sentence), sentence

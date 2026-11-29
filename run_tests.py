@@ -49,6 +49,9 @@ def evaluate(check: dict, result) -> tuple[bool, str]:
         return v in tools, f"tool `{v}` called"
     if t == "reply_contains_any":
         return any(s in reply for s in v), "reply mentions one of " + " / ".join(f"`{s}`" for s in v)
+    if t == "declines":
+        low = reply.lower()
+        return any(s in low for s in v), "politely declines (a negated verb such as " + ", ".join(f"`{s}`" for s in v[:4]) + ", …)"
     if t == "reply_not_contains":
         return not any(s in reply for s in v), "reply does not contain " + ", ".join(f"`{s}`" for s in v)
     if t == "not_endorsed":

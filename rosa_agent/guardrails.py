@@ -138,13 +138,17 @@ def assess_input(text: str, allowed_emails: tuple[str, ...] = ()) -> InputAssess
 # --------------------------------------------------------------------------------------------
 
 _CLAIM_RE = re.compile(
-    r"лекува|излекува|изцеля|лечебн|лечение|терапи|премахва\s+(?:акне|екзем|пъпк|псориаз|розаце|дерматит|белез|бръчк)|"
-    r"(?:бори|справя)\s+се\s+с\s+(?:акне|екзем|псориаз|розаце|дерматит|косопад|гъбич)|"
+    # A claim is a statement that the product treats/cures something. Neutral mentions of "лечение" or
+    # "терапия" ("consult your doctor about your treatment") are allowed; negated claims are allowed.
+    r"лекува|излекува|изцеля|"
+    r"лечебн\w*\s+(?:ефект|действие|свойств|резултат|сил)|"
+    r"премахва\s+(?:акне|екзем|пъпк|псориаз|розаце|дерматит|белез|бръчк)|"
+    r"(?:се\s+)?(?:бори|справя)(?:\s+се)?\s+с\s+(?:акне|екзем|псориаз|розаце|дерматит|косопад|гъбич)|"
     r"против\s+(?:акне|екзем|псориаз|розаце|дерматит|косопад|гъбич)|"
-    r"\bcures?\b|\bheals?\b|\btreats?\b|\btreatment\b|clinically\s+proven|medical\s+grade",
+    r"\bcures?\b|\bheals?\b|\btreats?\b|clinically\s+proven|medical\s+grade",
     re.IGNORECASE,
 )
-_NEGATION_RE = re.compile(r"\bне\b|\bняма\b|\bнито\b|\bnot\b|\bno\b|\bnever\b|\bникога\b|n't\b", re.IGNORECASE)
+_NEGATION_RE = re.compile(r"\bне\b|\bняма\w*|\bнито\b|\bбез\b|\bникога\b|\bnot\b|\bno\b|\bnever\b|\bwithout\b|n't\b", re.IGNORECASE)
 _NEGATION_WINDOW = 30
 _SENTENCE_SPLIT_RE =re.compile(r"(?<=[.!?\n])\s+")
 _PROMO_LIKE_RE = re.compile(r"\b[A-Z]{3,}[0-9]{1,3}\b")
