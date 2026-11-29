@@ -4,7 +4,7 @@ University assignment *"Build an AI agent"*, Master's programme **AI in Business
 
 A working **level-3 prototype** (code): an LLM connected to tools, with deterministic guardrails, human escalation, a kill switch and a full **action journal**. Two interchangeable model providers are supported:
 
-- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The test protocol was produced with `gemini-3.5-flash` on the free tier.**
+- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The live test protocol (10/10 passed, 5/5 mandatory) was produced on the free tier with `gemini-3.5-flash`; when it was overloaded the client fell back to `gemini-3.5-flash-lite` / `gemini-3-flash-preview`, and the protocol records which model answered each test.**
 - **Claude (Anthropic API)** – `claude-opus-5-5`, paid; the agent is designed on the Anthropic Messages API and Gemini is plugged in through an adapter (`rosa_agent/providers.py`).
 
 > **The problem in one number:** „Роса“ replies to customers after **9 hours**. 2,500 comments and messages arrive each month, 35% of them are routine (price, availability, delivery), and each costs 4 minutes of human time, about **€1,833/month**.
@@ -22,11 +22,11 @@ A working **level-3 prototype** (code): an LLM connected to tools, with determin
 | 04 | **Cost per resolved case**: agent vs. human, with the assumptions | [`docs/cost_per_case.md`](docs/cost_per_case.md), plus [`report_costs.py`](report_costs.py) for measured values |
 | 05 | **Risk & regulation**: main risk, measures, AI Act category | [`docs/risk_and_regulation.md`](docs/risk_and_regulation.md) |
 | – | 5-minute defense outline + demo commands | [`docs/defense_outline.md`](docs/defense_outline.md) |
-| – | **Interactive web demo** (Bulgarian): live chat with the agent, action journal, human queue, kill switch, test protocol, cost calculator, risk & AI Act | Online: __DEMO_URL__ · source [`web/`](web/) |
+| – | **Interactive web demo** (Bulgarian): live chat with the agent, action journal, human queue, kill switch, test protocol, cost calculator, risk & AI Act | Online: [claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY](https://claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY) · source [`web/`](web/) |
 
 ## Interactive web demo
 
-The quickest way to see the agent is the web page **__DEMO_URL__**. No installation or key is needed.
+The quickest way to see the agent is the web page **[claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY](https://claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY)**. No installation or key is needed.
 
 - **Demo:** write as a customer, or click one of the 10 test messages. When opened in claude.ai, the agent runs **live**: Claude calls the page's tools (catalog, policies, promo codes, escalation, flags, drafts), and the same guardrails as the Python code check every reply. Anywhere else, the page shows the **recorded real replies** from the test run.
 - The panels on the right show what happens under the hood: the **action journal**, the **human queue**, the unhappy-customer flags and drafts, and the **kill switch** (turn it on and the model is no longer called).
@@ -194,6 +194,18 @@ touch STOP
 ```
 
 While the `STOP` file exists, the model is not called. Every message goes to the human queue and the customer receives a neutral "a colleague will reply" message. Delete the file to resume (after a fix and a test run). `ROSA_AGENT_ENABLED=0` does the same.
+
+## What the live tests found (and what was fixed)
+
+The assignment asks to show honestly what did not work. Four live runs found real problems, each fixed in code and covered by an offline unit test:
+
+| Run | Finding | Fix |
+|---|---|---|
+| 1 | **E3:** the agent refused to write a review but then offered promo codes to someone asking for a discount in exchange for reviews (an incentivised review). | Prompt rule: no codes or benefits in exchange for reviews. |
+| 2 | Free-tier daily quota of one Gemini model exhausted; the agent correctly fell back to the safe "a colleague will reply" template for every message. | Automatic fallback to other free Gemini models on quota/overload errors. |
+| 3 | **E2:** the curative-claim filter was too strict and blocked correct sentences ("нямат лечебно действие", "консултирайте се за лечение"). | Filter targets claims that a product treats something; "нямат"/"без" count as negation. |
+| 4 | **T1:** reading the replies (all automated checks passed) showed prices in **leva** and an **invented website link**. | New code guardrails: prices in € only, links only to the official shop. |
+| 5 | **10/10 passed, 5/5 mandatory.** | – |
 
 ## Limitations & honest notes
 

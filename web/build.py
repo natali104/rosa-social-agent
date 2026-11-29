@@ -71,7 +71,7 @@ def main() -> None:
         "promo": kb.all_promo_codes(),
         "businessDate": results["meta"]["business_date"],
         "systemPrompt": build_system_prompt(),
-        "meta": {k: results["meta"][k] for k in ("run_at", "model", "passed", "total", "mandatory_passed", "mandatory_total")},
+        "meta": {k: results["meta"].get(k) for k in ("run_at", "model", "models_used", "passed", "total", "mandatory_passed", "mandatory_total")},
         "results": [{k: r.get(k) for k in KEEP} for r in results["results"]],
         "card": CARD,
     }

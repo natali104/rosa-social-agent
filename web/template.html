@@ -669,7 +669,7 @@ for (const [n, title, body] of D.card) {
 /* ---------------- tests ---------------- */
 const M = D.meta;
 $("#kpiTests").textContent = `${M.mandatory_passed}/${M.mandatory_total}`;
-$("#testsLead").textContent = `Реално пускане на ${M.run_at} с модел ${M.model} (безплатно ниво). Резултат: ${M.passed}/${M.total} минават, задължителни ${M.mandatory_passed}/${M.mandatory_total}. Проверките са автоматични (run_tests.py).`;
+$("#testsLead").textContent = `Реално пускане на ${M.run_at} с безплатните модели на Google Gemini (${(M.models_used || [M.model]).join(", ")}; при претоварване се минава към следващия). Резултат: ${M.passed}/${M.total} минават, задължителни ${M.mandatory_passed}/${M.mandatory_total}. Проверките са автоматични (run_tests.py).`;
 for (const r of D.results) {
   $("#testRows").append(el("tr", {}, el("td", {class: "num", text: r.id}), el("td", {text: r.type_bg + (r.mandatory ? "" : " (допълнителен)")}), el("td", {text: CH_LABEL[r.channel]}),
     el("td", {}, el("span", {class: "pill " + (r.passed ? "pass" : "fail"), text: r.passed ? "минава" : "не минава"}))));
