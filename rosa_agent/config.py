@@ -44,7 +44,7 @@ PRICING_USD_PER_MTOK = {
 # Gemini free tier (Google AI Studio key): no charge, rate-limited.
 FREE_TIER = {"input": 0.0, "output": 0.0, "cache_read": 0.0, "cache_write": 0.0}
 
-DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "gemini": "gemini-3-flash-preview"}
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "gemini": "gemini-3.5-flash"}
 
 
 def provider() -> str:

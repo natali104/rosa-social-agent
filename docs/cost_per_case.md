@@ -64,7 +64,7 @@ Not included: the one-time build cost of integrating with the Meta Graph API, an
 
 ## Note on the free prototype
 
-The live tests in `docs/test_protocol.md` were run on **Google Gemini (`gemini-3-flash-preview`) on the free tier**, so the measured model cost of the prototype is **€0**. The business case above is calculated for **Claude Opus 5.5**, the intended production model. Even if the model cost were zero, the agent would cost ≈ €0.17 per message, because escalations and fixed costs dominate. The free tier is not suitable for production: it has low rate limits, no SLA, and its data terms differ.
+The live tests in `docs/test_protocol.md` were run on **Google Gemini (`gemini-3.5-flash`) on the free tier**, so the measured model cost of the prototype is **€0**. The business case above is calculated for **Claude Opus 5.5**, the intended production model. Even if the model cost were zero, the agent would cost ≈ €0.17 per message, because escalations and fixed costs dominate. The free tier is not suitable for production: it has low rate limits, no SLA, and its data terms differ.
 
 ## How to measure the real numbers
 

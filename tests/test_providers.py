@@ -39,3 +39,31 @@ def test_response_mapping(monkeypatch):
     assert res.stop_reason == "tool_use"
     assert res.content[0].name == "get_store_policy" and res.content[0].input == {"topic": "shipping"}
     assert res.usage.input_tokens == 10
+
+
+def test_fallback_to_next_model_on_quota(monkeypatch):
+    from rosa_agent.providers import ProviderError
+
+    client = GeminiClient(api_key="x", fallback_models=["m1", "m2"])
+    tried = []
+
+    def post(body):
+        tried.append(body["model"])
+        if body["model"] == "m1":
+            raise ProviderError("Gemini HTTP 429: quota", retryable=True)
+        return {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}], "model": body["model"]}
+
+    monkeypatch.setattr(client, "post", post)
+    res = client.messages.create(model="m1", max_tokens=10, messages=[{"role": "user", "content": "x"}])
+    assert tried == ["m1", "m2"] and res.model == "m2" and res.content[0].text == "ok"
+
+
+def test_non_retryable_error_is_not_masked(monkeypatch):
+    import pytest
+
+    from rosa_agent.providers import ProviderError
+
+    client = GeminiClient(api_key="x", fallback_models=["m1", "m2"])
+    monkeypatch.setattr(client, "post", lambda body: (_ for _ in ()).throw(ProviderError("HTTP 400", retryable=False)))
+    with pytest.raises(ProviderError):
+        client.messages.create(model="m1", max_tokens=10, messages=[{"role": "user", "content": "x"}])

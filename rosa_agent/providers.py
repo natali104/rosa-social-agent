@@ -23,6 +23,10 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/compl
 class ProviderError(Exception):
     """A non-Anthropic provider failed (network, quota, bad request)."""
 
+    def __init__(self, message: str, retryable: bool = False):
+        super().__init__(message)
+        self.retryable = retryable
+
 
 def _block_get(block: Any, key: str, default=None):
     return block.get(key, default) if isinstance(block, dict) else getattr(block, key, default)
@@ -91,13 +95,24 @@ class _GeminiMessages:
     def create(self, *, model: str, max_tokens: int, messages: list[dict], system: Any = None,
                tools: list[dict] | None = None, **_ignored: Any):
         body: dict[str, Any] = {
-            "model": model,
             "messages": _to_openai_messages(system, messages),
             "max_tokens": max_tokens,
         }
         if tools:
             body["tools"] = _to_openai_tools(tools)
-        data = self._client.post(body)
+        # Free-tier models have separate daily quotas and get overloaded: fall back down the list.
+        chain = [model] + [m for m in self._client.fallback_models if m != model]
+        last: ProviderError | None = None
+        for candidate in chain:
+            try:
+                data = self._client.post({**body, "model": candidate})
+                break
+            except ProviderError as exc:
+                last = exc
+                if not exc.retryable:
+                    raise
+        else:
+            raise last or ProviderError("Gemini: no model answered")
         choice = data["choices"][0]
         msg = choice.get("message", {})
         content: list[SimpleNamespace] = []
@@ -121,8 +136,11 @@ class _GeminiMessages:
 class GeminiClient:
     """Minimal Anthropic-shaped client for Gemini. Retries free-tier rate limits (429) with backoff."""
 
-    def __init__(self, api_key: str | None = None, max_retries: int = 5, timeout: float = 120.0):
+    def __init__(self, api_key: str | None = None, max_retries: int = 2, timeout: float = 120.0,
+                 fallback_models: list[str] | None = None):
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
+        env_chain = os.environ.get("ROSA_GEMINI_FALLBACKS", "gemini-3.5-flash,gemini-3-flash-preview,gemini-3.5-flash-lite")
+        self.fallback_models = fallback_models if fallback_models is not None else [m.strip() for m in env_chain.split(",") if m.strip()]
         self.max_retries = max_retries
         self.timeout = timeout
         self.messages = _GeminiMessages(self)
@@ -138,14 +156,15 @@ class GeminiClient:
                     return json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode("utf-8", "replace")[:500]
-                if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
-                    wait = float(exc.headers.get("retry-after") or min(60, 5 * 2 ** attempt))
-                    time.sleep(wait)
+                transient = exc.code in (429, 500, 502, 503, 504)
+                quota = exc.code == 429 and "quota" in detail.lower()
+                if transient and not quota and attempt < self.max_retries:
+                    time.sleep(float(exc.headers.get("retry-after") or min(30, 4 * 2 ** attempt)))
                     continue
-                raise ProviderError(f"Gemini HTTP {exc.code}: {detail}") from exc
+                raise ProviderError(f"Gemini HTTP {exc.code}: {detail}", retryable=transient) from exc
             except (urllib.error.URLError, TimeoutError) as exc:
                 if attempt < self.max_retries:
-                    time.sleep(5 * 2 ** attempt)
+                    time.sleep(4 * 2 ** attempt)
                     continue
-                raise ProviderError(f"Gemini connection error: {exc}") from exc
+                raise ProviderError(f"Gemini connection error: {exc}", retryable=True) from exc
         raise ProviderError("Gemini: retries exhausted")

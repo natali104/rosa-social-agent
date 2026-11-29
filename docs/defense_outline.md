@@ -13,6 +13,10 @@ Structure from the assignment: problem → card → demo → economics & risk �
 
 ## 3. Demo (2 min)
 
+**Easiest:** open the web demo (link in the README) in claude.ai. Click **Нормален случай T1**, then **Манипулация T4**, and show the action journal and the human queue on the right. Turn on **Аварийно спиране** and send another message to show the kill switch.
+
+**From the terminal (alternative):**
+
 Before the defense: `cp .env.example .env`, paste the free Gemini key (or a Claude key), and run `python run_tests.py` once.
 
 **a) Normal case:**

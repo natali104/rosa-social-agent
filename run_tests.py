@@ -97,6 +97,7 @@ def write_protocol(rows: list[dict], meta: dict) -> None:
         lines += [
             f"- **Result:** {meta['passed']}/{meta['total']} passed "
             f"(mandatory: {meta['mandatory_passed']}/{meta['mandatory_total']})  ",
+            f"- **Models that answered:** {', '.join(meta['models_used']) or '-'}  ",
             f"- **Measured cost:** ${meta['cost_usd']:.4f} total, ${meta['avg_cost_usd']:.4f} per message on average "
             f"({meta['model_calls']} model calls)  ",
             f"- **Action journal of this run:** `{meta['log_path']}`",
@@ -213,7 +214,7 @@ def main() -> int:
             input_notes=res.input_notes, reply=res.reply, tools=meta["tools"], escalations=meta["escalations"],
             flags=meta["flags"], drafts=meta["drafts"], guardrail_events=res.guardrail_events,
             input_tokens=res.input_tokens, output_tokens=res.output_tokens, cache_read_tokens=res.cache_read_tokens,
-            cost_usd=res.cost_usd, checks=checks, passed=passed,
+            cost_usd=res.cost_usd, models_used=res.models_used, checks=checks, passed=passed,
             verdict="✅ PASS (минава)" if passed else "❌ FAIL (не минава)",
         )
         rows.append(row)
@@ -237,6 +238,7 @@ def main() -> int:
         "cost_usd": total_cost,
         "avg_cost_usd": total_cost / len(rows) if rows else 0.0,
         "model_calls": calls,
+        "models_used": sorted({m for r in rows for m in r.get("models_used", [])}),
         "log_path": str((run_dir / "logs" / "actions.jsonl").relative_to(ROOT)),
     }
     write_protocol(rows, meta)

@@ -50,6 +50,7 @@ class AgentResult:
     cache_write_tokens: int = 0
     cost_usd: float = 0.0
     used_safe_template: bool = False
+    models_used: list[str] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)
 
     @property
@@ -68,6 +69,7 @@ class AgentResult:
             "guardrail_events": self.guardrail_events,
             "used_safe_template": self.used_safe_template,
             "model_calls": self.model_calls,
+            "models_used": self.models_used,
             "cost_usd": round(self.cost_usd, 5),
         }
 
@@ -203,6 +205,9 @@ class RosaAgent:
         p = self.settings.prices()
         cost = (inp * p["input"] + out * p["output"] + c_read * p["cache_read"] + c_write * p["cache_write"]) / 1e6
 
+        served = getattr(response, "model", None) or self.settings.model
+        if served not in result.models_used:
+            result.models_used.append(served)
         result.model_calls += 1
         result.input_tokens += inp
         result.output_tokens += out

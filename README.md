@@ -4,7 +4,7 @@ University assignment *"Build an AI agent"*, Master's programme **AI in Business
 
 A working **level-3 prototype** (code): an LLM connected to tools, with deterministic guardrails, human escalation, a kill switch and a full **action journal**. Two interchangeable model providers are supported:
 
-- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The test protocol was produced with `gemini-3-flash-preview` on the free tier.**
+- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The test protocol was produced with `gemini-3.5-flash` on the free tier.**
 - **Claude (Anthropic API)** – `claude-opus-5-5`, paid; the agent is designed on the Anthropic Messages API and Gemini is plugged in through an adapter (`rosa_agent/providers.py`).
 
 > **The problem in one number:** „Роса“ replies to customers after **9 hours**. 2,500 comments and messages arrive each month, 35% of them are routine (price, availability, delivery), and each costs 4 minutes of human time, about **€1,833/month**.
@@ -22,6 +22,23 @@ A working **level-3 prototype** (code): an LLM connected to tools, with determin
 | 04 | **Cost per resolved case**: agent vs. human, with the assumptions | [`docs/cost_per_case.md`](docs/cost_per_case.md), plus [`report_costs.py`](report_costs.py) for measured values |
 | 05 | **Risk & regulation**: main risk, measures, AI Act category | [`docs/risk_and_regulation.md`](docs/risk_and_regulation.md) |
 | – | 5-minute defense outline + demo commands | [`docs/defense_outline.md`](docs/defense_outline.md) |
+| – | **Interactive web demo** (Bulgarian): live chat with the agent, action journal, human queue, kill switch, test protocol, cost calculator, risk & AI Act | Online: __DEMO_URL__ · source [`web/`](web/) |
+
+## Interactive web demo
+
+The quickest way to see the agent is the web page **__DEMO_URL__**. No installation or key is needed.
+
+- **Demo:** write as a customer, or click one of the 10 test messages. When opened in claude.ai, the agent runs **live**: Claude calls the page's tools (catalog, policies, promo codes, escalation, flags, drafts), and the same guardrails as the Python code check every reply. Anywhere else, the page shows the **recorded real replies** from the test run.
+- The panels on the right show what happens under the hood: the **action journal**, the **human queue**, the unhappy-customer flags and drafts, and the **kill switch** (turn it on and the model is no longer called).
+- Further tabs: agent card, test protocol with the real replies, cost calculator with sliders, risk & AI Act, and the project overview.
+
+The page is built from the real sources (knowledge base, system prompt, latest `results/test_results.json`):
+
+```bash
+python web/build.py
+```
+
+That writes `web/index.html`, a single self-contained file that also opens locally in a browser in recorded mode.
 
 ## What the agent does
 
@@ -69,7 +86,7 @@ A working **level-3 prototype** (code): an LLM connected to tools, with determin
 - **Defence in depth:** the rules that must never fail (AI disclosure, curative claims, promo codes, personal data, skin-reaction escalation) are enforced **in code**, not only in the prompt.
 - **Least privilege:** there are no tools to publish, refund, read orders or create discounts, and the team-only tool is refused in customer channels.
 - **Provider-agnostic loop:** the agent speaks the Anthropic Messages format, and `providers.GeminiClient` translates it to Gemini's OpenAI-compatible API (including echoing Gemini's thought signatures on tool calls). Switch with `ROSA_PROVIDER=gemini|anthropic`; tools, guardrails and the journal are identical for both.
-- With Claude: `claude-opus-5-5`, `effort: medium` (configurable), strict tool schemas, prompt caching of the static prefix, and a server-side refusal fallback. With Gemini: `gemini-3-flash-preview` on the free tier, with automatic retries when the free tier is overloaded (HTTP 429/503).
+- With Claude: `claude-opus-5-5`, `effort: medium` (configurable), strict tool schemas, prompt caching of the static prefix, and a server-side refusal fallback. With Gemini: `gemini-3.5-flash` on the free tier, with automatic retries when the free tier is overloaded (HTTP 429/503).
 
 ## Project structure
 
@@ -86,6 +103,7 @@ rosa_agent/
 scenarios/test_scenarios.json   5 mandatory + 5 extra test cases with automated checks
 run_tests.py         runs the scenarios against the real API → docs/test_protocol.md
 report_costs.py      measured cost per case from the journal
+web/                 interactive demo page (template + build script → index.html)
 rosa_agent/providers.py   Gemini adapter (free tier) with the same interface as the Anthropic client
 tests/               offline unit tests (fake model, no API key needed)
 docs/                agent card, test protocol, cost, risk & regulation, defense outline
