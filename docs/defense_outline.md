@@ -13,7 +13,7 @@ Structure from the assignment: problem → card → demo → economics & risk �
 
 ## 3. Demo (2 min)
 
-Before the defense: `cp .env.example .env`, set the key, and run `python run_tests.py` once.
+Before the defense: `cp .env.example .env`, paste the free Gemini key (or a Claude key), and run `python run_tests.py` once.
 
 **a) Normal case:**
 ```bash

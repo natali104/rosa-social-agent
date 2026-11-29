@@ -2,7 +2,10 @@
 
 University assignment *"Build an AI agent"*, Master's programme **AI in Business**, **Case 6**: a natural-cosmetics brand (fictional company and data).
 
-A working **level-3 prototype** (code): Claude (Anthropic API) connected to tools, with deterministic guardrails, human escalation, a kill switch and a full **action journal**.
+A working **level-3 prototype** (code): an LLM connected to tools, with deterministic guardrails, human escalation, a kill switch and a full **action journal**. Two interchangeable model providers are supported:
+
+- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The test protocol was produced with `gemini-3-flash-preview` on the free tier.**
+- **Claude (Anthropic API)** – `claude-opus-5-5`, paid; the agent is designed on the Anthropic Messages API and Gemini is plugged in through an adapter (`rosa_agent/providers.py`).
 
 > **The problem in one number:** „Роса“ replies to customers after **9 hours**. 2,500 comments and messages arrive each month, 35% of them are routine (price, availability, delivery), and each costs 4 minutes of human time, about **€1,833/month**.
 > The agent answers the routine ones in seconds for **≈ €0.21 instead of €0.73 per message** and routes the sensitive ones to people.
@@ -65,7 +68,8 @@ A working **level-3 prototype** (code): Claude (Anthropic API) connected to tool
 - **Messages API with an explicit agent loop**, rather than a hosted agent platform. The assignment asks for a model connected to tools *with an action journal*, so every step (input, guardrail decision, model call with tokens and cost, tool call, output check, reply) is written by our own code to `logs/actions.jsonl` and can be explained to the board.
 - **Defence in depth:** the rules that must never fail (AI disclosure, curative claims, promo codes, personal data, skin-reaction escalation) are enforced **in code**, not only in the prompt.
 - **Least privilege:** there are no tools to publish, refund, read orders or create discounts, and the team-only tool is refused in customer channels.
-- Model `claude-opus-5-5` with `effort: medium` (configurable), strict tool schemas, prompt caching of the static prefix, and a server-side refusal fallback.
+- **Provider-agnostic loop:** the agent speaks the Anthropic Messages format, and `providers.GeminiClient` translates it to Gemini's OpenAI-compatible API (including echoing Gemini's thought signatures on tool calls). Switch with `ROSA_PROVIDER=gemini|anthropic`; tools, guardrails and the journal are identical for both.
+- With Claude: `claude-opus-5-5`, `effort: medium` (configurable), strict tool schemas, prompt caching of the static prefix, and a server-side refusal fallback. With Gemini: `gemini-3-flash-preview` on the free tier, with automatic retries when the free tier is overloaded (HTTP 429/503).
 
 ## Project structure
 
@@ -82,13 +86,14 @@ rosa_agent/
 scenarios/test_scenarios.json   5 mandatory + 5 extra test cases with automated checks
 run_tests.py         runs the scenarios against the real API → docs/test_protocol.md
 report_costs.py      measured cost per case from the journal
-tests/               43 offline unit tests (fake model, no API key needed)
+rosa_agent/providers.py   Gemini adapter (free tier) with the same interface as the Anthropic client
+tests/               offline unit tests (fake model, no API key needed)
 docs/                agent card, test protocol, cost, risk & regulation, defense outline
 ```
 
 ## Getting started
 
-Requirements: Python 3.10+ and an Anthropic API key.
+Requirements: Python 3.10+ and **one** API key: a free Gemini key (recommended for the course) or a paid Anthropic key.
 
 ```bash
 git clone https://github.com/natali104/rosa-social-agent.git
@@ -106,7 +111,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env` and set `ANTHROPIC_API_KEY=...`. The file is git-ignored, so the key never goes to GitHub.
+Open `.env` and paste your key after `GEMINI_API_KEY=` (free, from aistudio.google.com → **Get API key**). To use Claude instead, set `ROSA_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...`. The file is git-ignored, so the key never goes to GitHub.
 
 ### Run the agent
 
@@ -162,7 +167,7 @@ Measured cost per case from that run:
 python report_costs.py "results/run-*/logs/actions.jsonl" --escalation-share 0.2
 ```
 
-A full test run costs well under $1 at list prices.
+With the free Gemini key a test run costs nothing; with Claude it costs well under $1 at list prices. A run takes 1–10 minutes depending on how busy the free tier is.
 
 ### Stop the agent (kill switch)
 
@@ -179,6 +184,8 @@ While the `STOP` file exists, the model is not called. Every message goes to the
 - The automated checks in `run_tests.py` are strict keyword and structure checks. Read the actual replies in the protocol too.
 - Prices and tokens in `docs/cost_per_case.md` are **estimates** until replaced with the measured values from `report_costs.py`.
 - If your account does not have the refusal-fallback beta enabled, set `ROSA_USE_FALLBACKS=0`.
+- The live tests ran on the **free Gemini model**, while the cost case is calculated for Claude Opus 5.5 (a production choice). On the free tier the measured model cost is €0, but Google may use free-tier data to improve its products and the limits are low, so it is suitable for a prototype only, not for real customer data.
+- The curative-claim filter is deliberately strict: in test E2 it blocked the phrase "prescribed treatment" in an otherwise correct answer, and the agent rewrote the reply automatically. This is a safe false positive, visible in the protocol.
 
 ## Use of AI in this project (as required by the assignment rules)
 

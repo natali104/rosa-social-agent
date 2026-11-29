@@ -58,6 +58,8 @@ def settings(tmp_path) -> Settings:
     s.today = date(2026, 12, 1)
     s.enabled = True
     s.use_fallbacks = True
+    s.provider = "anthropic"
+    s.model = "claude-opus-5-5"
     return s
 
 

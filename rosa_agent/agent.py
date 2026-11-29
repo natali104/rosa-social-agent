@@ -25,6 +25,7 @@ from . import knowledge_base as kb
 from .audit import AuditLog
 from .config import Settings
 from .prompts import build_system_prompt, wrap_incoming
+from .providers import GeminiClient, ProviderError
 from .tools import ToolContext, escalate_to_human, execute_tool, tools_for_channel
 
 CHANNELS = ["facebook_comment", "instagram_comment", "facebook_dm", "instagram_dm", "team"]
@@ -74,7 +75,9 @@ class AgentResult:
 class RosaAgent:
     def __init__(self, settings: Settings | None = None, client: Any | None = None, audit: AuditLog | None = None):
         self.settings = settings or Settings()
-        self.client = client if client is not None else anthropic.Anthropic()
+        if client is None:
+            client = GeminiClient() if self.settings.provider == "gemini" else anthropic.Anthropic()
+        self.client = client
         self.audit = audit or AuditLog(self.settings.log_dir)
         self.system_prompt = build_system_prompt()
 
@@ -121,7 +124,7 @@ class RosaAgent:
         for _ in range(self.settings.max_iterations):
             try:
                 response = self._call_model(messages, channel, result, conv_id)
-            except anthropic.APIError as exc:
+            except (anthropic.APIError, ProviderError) as exc:
                 self.audit.record(conv_id, "model_error", error_type=type(exc).__name__, message=str(exc)[:300])
                 result.guardrail_events.append(f"model_error:{type(exc).__name__}")
                 break
@@ -186,7 +189,7 @@ class RosaAgent:
             output_config={"effort": self.settings.effort},
             cache_control={"type": "ephemeral"},  # cache the static prefix (tools + system + history)
         )
-        if self.settings.use_fallbacks:
+        if self.settings.use_fallbacks and self.settings.provider == "anthropic":
             # On a safety-classifier refusal, the API re-runs the request on a fallback model.
             response = self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **params)
         else:

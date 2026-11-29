@@ -41,22 +41,35 @@ PRICING_USD_PER_MTOK = {
     "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10, "cache_write": 2.50},
     "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
 }
+# Gemini free tier (Google AI Studio key): no charge, rate-limited.
+FREE_TIER = {"input": 0.0, "output": 0.0, "cache_read": 0.0, "cache_write": 0.0}
+
+DEFAULT_MODELS = {"anthropic": "claude-opus-5-5", "gemini": "gemini-3-flash-preview"}
+
+
+def provider() -> str:
+    """anthropic (Claude, default) or gemini (free tier)."""
+    return os.environ.get("ROSA_PROVIDER", "anthropic").strip().lower()
 
 
 def has_api_credentials() -> bool:
-    """True if the Anthropic SDK will find a credential (API key or auth token)."""
+    """True if a credential for the selected provider is configured."""
+    if provider() == "gemini":
+        return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
     return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
 
 
 MISSING_KEY_HELP = (
-    "No Anthropic API key found. Copy .env.example to .env and set ANTHROPIC_API_KEY=... "
-    "(the .env file is git-ignored), or export ANTHROPIC_API_KEY in your shell."
+    "No API key found. Copy .env.example to .env and set ANTHROPIC_API_KEY=... (Claude), or "
+    "ROSA_PROVIDER=gemini and GEMINI_API_KEY=... (free key from aistudio.google.com). "
+    "The .env file is git-ignored."
 )
 
 
 @dataclass
 class Settings:
-    model: str = field(default_factory=lambda: os.environ.get("ROSA_MODEL", "claude-opus-5-5"))
+    provider: str = field(default_factory=provider)
+    model: str = field(default_factory=lambda: os.environ.get("ROSA_MODEL") or DEFAULT_MODELS.get(provider(), "claude-opus-5-5"))
     # Opus 5.5 always thinks adaptively; effort is the depth/cost control. Default on the API is
     # "medium" - we set it explicitly so the behaviour is documented and tunable.
     effort: str = field(default_factory=lambda: os.environ.get("ROSA_EFFORT", "medium"))
@@ -83,4 +96,6 @@ class Settings:
         return (not self.enabled) or self.kill_switch_file.exists()
 
     def prices(self) -> dict[str, float]:
+        if self.provider == "gemini":
+            return FREE_TIER
         return PRICING_USD_PER_MTOK.get(self.model, PRICING_USD_PER_MTOK["claude-opus-5-5"])
