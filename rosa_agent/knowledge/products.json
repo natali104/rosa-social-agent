@@ -1,0 +1,86 @@
+{
+  "_note": "FICTIONAL catalog for a university assignment. Generated with AI assistance. Not a real company or real products.",
+  "currency": "EUR",
+  "products": [
+    {
+      "sku": "ROSA-FC-50",
+      "name_bg": "Хидратиращ крем за лице „Дамасцена“",
+      "name_en": "Damascena Hydrating Face Cream",
+      "size": "50 ml",
+      "price_eur": 24.90,
+      "stock": "in_stock",
+      "skin_type": "normal, dry",
+      "key_ingredients": ["Bulgarian rose water (Rosa damascena)", "shea butter", "hyaluronic acid"],
+      "approved_claims_bg": ["хидратира кожата", "оставя кожата мека и гладка", "подходящ за ежедневна употреба"],
+      "usage_bg": "Нанася се сутрин и вечер върху почистено лице.",
+      "keywords": ["крем", "лице", "роза", "розова вода", "хидратиращ", "дамасцена", "face cream", "cream"]
+    },
+    {
+      "sku": "ROSA-OIL-30",
+      "name_bg": "Масло от шипка за лице",
+      "name_en": "Rose Hip Facial Oil",
+      "size": "30 ml",
+      "price_eur": 19.90,
+      "stock": "low_stock",
+      "stock_note_bg": "Остават малко бройки.",
+      "skin_type": "dry, mature",
+      "key_ingredients": ["cold-pressed rose hip oil", "vitamin E"],
+      "approved_claims_bg": ["подхранва кожата", "придава сияен вид", "подходящо за суха кожа"],
+      "usage_bg": "2–3 капки вечер върху почистено лице.",
+      "keywords": ["масло", "шипка", "серум", "олио", "oil", "rose hip"]
+    },
+    {
+      "sku": "ROSA-MIC-250",
+      "name_bg": "Мицеларна вода с роза",
+      "name_en": "Gentle Rose Micellar Water",
+      "size": "250 ml",
+      "price_eur": 12.90,
+      "stock": "out_of_stock",
+      "stock_note_bg": "Очаква се отново в наличност около 10.12.2026.",
+      "skin_type": "all skin types",
+      "key_ingredients": ["rose water", "glycerin", "mild surfactants"],
+      "approved_claims_bg": ["почиства нежно грима", "без нужда от изплакване"],
+      "usage_bg": "Нанася се с памучен тампон върху лицето и очите.",
+      "keywords": ["мицеларна", "вода", "почистване", "грим", "micellar", "cleanser"]
+    },
+    {
+      "sku": "ROSA-BL-200",
+      "name_bg": "Лосион за тяло „Лавандула и невен“",
+      "name_en": "Lavender & Calendula Body Lotion",
+      "size": "200 ml",
+      "price_eur": 16.50,
+      "stock": "in_stock",
+      "skin_type": "all skin types",
+      "key_ingredients": ["lavender oil", "calendula extract", "almond oil"],
+      "approved_claims_bg": ["подхранва кожата на тялото", "с приятен аромат на лавандула", "попива бързо"],
+      "usage_bg": "Нанася се след душ върху цялото тяло.",
+      "keywords": ["лосион", "тяло", "лавандула", "невен", "body", "lotion"]
+    },
+    {
+      "sku": "ROSA-SH-250",
+      "name_bg": "Билков шампоан с коприва",
+      "name_en": "Herbal Nettle Shampoo",
+      "size": "250 ml",
+      "price_eur": 11.40,
+      "stock": "in_stock",
+      "skin_type": "normal to oily hair",
+      "key_ingredients": ["nettle extract", "chamomile extract", "coconut-based surfactants"],
+      "approved_claims_bg": ["почиства нежно косата", "придава блясък", "подходящ за честа употреба"],
+      "usage_bg": "Нанася се върху мокра коса, масажира се и се изплаква.",
+      "keywords": ["шампоан", "коса", "коприва", "shampoo", "hair"]
+    },
+    {
+      "sku": "ROSA-LB-10",
+      "name_bg": "Балсам за устни „Роза и пчелен восък“",
+      "name_en": "Rose & Beeswax Lip Balm",
+      "size": "10 ml",
+      "price_eur": 5.90,
+      "stock": "in_stock",
+      "skin_type": "all",
+      "key_ingredients": ["beeswax", "rose oil", "cocoa butter"],
+      "approved_claims_bg": ["подхранва устните", "предпазва от изсушаване"],
+      "usage_bg": "Нанася се при нужда през деня.",
+      "keywords": ["балсам", "устни", "восък", "lip", "balm"]
+    }
+  ]
+}

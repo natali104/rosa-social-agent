@@ -1,0 +1,13 @@
+# secrets
+.env
+# runtime data (journal, queues, kill switch)
+logs/
+data/
+STOP
+results/run-*/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

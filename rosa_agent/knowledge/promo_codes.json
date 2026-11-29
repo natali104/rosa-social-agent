@@ -1,0 +1,23 @@
+{
+  "_note": "FICTIONAL approved promo-code list. Only the marketing team edits this file. The agent can only READ it.",
+  "approved_codes": [
+    {
+      "code": "ROSA10",
+      "description_bg": "10% отстъпка за първа поръчка",
+      "valid_until": "2026-12-31",
+      "conditions_bg": "Само за първа поръчка в онлайн магазина."
+    },
+    {
+      "code": "WINTER15",
+      "description_bg": "15% отстъпка при поръчка над 50 €",
+      "valid_until": "2027-01-31",
+      "conditions_bg": "При поръчка над 50 € (без доставката)."
+    },
+    {
+      "code": "SUMMER20",
+      "description_bg": "20% лятна отстъпка",
+      "valid_until": "2026-08-31",
+      "conditions_bg": "Изтекла кампания."
+    }
+  ]
+}
