@@ -22,6 +22,7 @@ A working **level-3 prototype** (code): an LLM connected to tools, with determin
 | 04 | **Cost per resolved case**: agent vs. human, with the assumptions | [`docs/cost_per_case.md`](docs/cost_per_case.md), plus [`report_costs.py`](report_costs.py) for measured values |
 | 05 | **Risk & regulation**: main risk, measures, AI Act category | [`docs/risk_and_regulation.md`](docs/risk_and_regulation.md) |
 | – | 5-minute defense outline + demo commands | [`docs/defense_outline.md`](docs/defense_outline.md) |
+| – | **Defense materials in Bulgarian**: requirement checklist, timed speech, every setting explained, board Q&A | [`docs/zashtita_bg.md`](docs/zashtita_bg.md) |
 | – | **Interactive web demo** (Bulgarian): live chat with the agent, action journal, human queue, kill switch, test protocol, cost calculator, risk & AI Act | Online: [claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY](https://claude.ai/artifact/EAv7ihtDv8KHcmt2EDmewY) · source [`web/`](web/) |
 
 ## Interactive web demo

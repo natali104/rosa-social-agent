@@ -1,5 +1,7 @@
 # 5-minute defense – outline & demo script
 
+A Bulgarian version with the speech text and an explanation of every setting is in [`zashtita_bg.md`](zashtita_bg.md).
+
 Structure from the assignment: problem → card → demo → economics & risk → next step.
 
 ## 1. Problem (30 s) – one number
