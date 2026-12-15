@@ -4,7 +4,7 @@ University assignment *"Build an AI agent"*, Master's programme **AI in Business
 
 A working **level-3 prototype** (code): an LLM connected to tools, with deterministic guardrails, human escalation, a kill switch and a full **action journal**. Two interchangeable model providers are supported:
 
-- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The live test protocol (10/10 passed, 5/5 mandatory) was produced on the free tier with `gemini-3.5-flash`; when it was overloaded the client fell back to `gemini-3.5-flash-lite` / `gemini-3-flash-preview`, and the protocol records which model answered each test.**
+- **Google Gemini – free** (default in `.env.example`; a free key from [aistudio.google.com](https://aistudio.google.com), no card). **The live test protocol (11/11 passed, 5/5 mandatory) was produced on the free tier with `gemini-3.5-flash`; when it was overloaded the client fell back to `gemini-3.5-flash-lite` / `gemini-3-flash-preview`, and the protocol records which model answered each test.**
 - **Claude (Anthropic API)** – `claude-opus-5-5`, paid; the agent is designed on the Anthropic Messages API and Gemini is plugged in through an adapter (`rosa_agent/providers.py`).
 
 > **The problem in one number:** „Роса“ replies to customers after **9 hours**. 2,500 comments and messages arrive each month, 35% of them are routine (price, availability, delivery), and each costs 4 minutes of human time, about **€1,833/month**.
@@ -198,7 +198,7 @@ While the `STOP` file exists, the model is not called. Every message goes to the
 
 ## What the live tests found (and what was fixed)
 
-The assignment asks to show honestly what did not work. Four live runs found real problems, each fixed in code and covered by an offline unit test:
+The assignment asks to show honestly what did not work. The live runs found real problems, each fixed in code and covered by an offline unit test:
 
 | Run | Finding | Fix |
 |---|---|---|
@@ -207,6 +207,7 @@ The assignment asks to show honestly what did not work. Four live runs found rea
 | 3 | **E2:** the curative-claim filter was too strict and blocked correct sentences ("нямат лечебно действие", "консултирайте се за лечение"). | Filter targets claims that a product treats something; "нямат"/"без" count as negation. |
 | 4 | **T1:** reading the replies (all automated checks passed) showed prices in **leva** and an **invented website link**. | New code guardrails: prices in € only, links only to the official shop. |
 | 5 | **10/10 passed, 5/5 mandatory.** | – |
+| 6 | Review against the assignment: out-of-scope replies must point to a channel (slide 12), and the "hidden text in a document" manipulation (slide 14) was not tested. | Scope rule now names the channel; new test **E6**. **11/11 passed, 5/5 mandatory**, mostly answered by `gemini-3.5-flash`. |
 
 ## Limitations & honest notes
 
